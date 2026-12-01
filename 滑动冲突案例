@@ -1,0 +1,79 @@
+OnlineOrderFragment 的 ViewPager2（vp_order_list，横向翻页）
+    └─ 订单列表 RecyclerView（rv_list，纵向）
+        └─ 常购清单 RecyclerView（rv_often_buy，横向）
+
+  事件分发自外向内：MOVE 事件先到达外层 ViewPager2，它的 onInterceptTouchEvent 复用 RecyclerView
+  标准逻辑（横向位移超 touchSlop 即拦截）。内外两层用同一个 touchSlop 判定，外层永远先抢到事件，常购清单只收到
+  ACTION_CANCEL——左右滑商品卡就变成了切换订单 Tab。
+
+  关键点：requestDisallowInterceptTouchEvent 必须在 ACTION_DOWN 阶段调用才有效（MOVE 时外层已拦截完）。项目里
+  feature_cart/SwipeItemLayout.kt:56 就是这个模式，但它父链上是纵向列表；这里父链上是横向
+  ViewPager2，所以还必须补一个纵向意图检测，否则常购区域会无法上下滚订单列表。
+
+  这是两个库在拦截策略上的本质差异——我刚把旧版 viewpager 1.0.0（和旧工程用的
+  android.support.v4.view.ViewPager 同源）的字节码反汇编验证了一遍，结论非常明确。
+
+  旧 ViewPager 自带“让位”机制
+
+  旧 ViewPager 的 onInterceptTouchEvent MOVE 分支里，在判定拦截之前有一段专门的后代探测（AOSP 源码，我在
+  viewpager-1.0.0 字节码中逐条核对了指令流）：
+
+  if (dx != 0 && !isGutterDrag(mLastMotionX, dx)
+          && canScroll(this, false, (int) dx, (int) x, (int) y)) {
+      // Nested view has scrollable area under this point. Let it be handled there.
+      mLastMotionX = x;
+      mLastMotionY = y;
+      mIsUnableToDrag = true;
+      return false;   // ← 明确放弃拦截，把事件让给内层
+  }
+
+  canScroll(View v, ...) 会递归遍历触点下的整棵子 View 树（字节码里能看到从 count-1 倒序遍历
+  children、坐标换算、递归调用），最终对触点处的子 View 调
+  canScrollHorizontally(-dx)——即“手指这个方向上，内层还有没有内容可滑”。
+
+  对常购清单来说：卡片没滑到头时 rv_often_buy.canScrollHorizontally() 返回 true → ViewPager 主动放弃拦截 →
+  事件到达内层横向 RV → 它自己开始滚动并通过 scrollByInternal 调 requestDisallowInterceptTouchEvent
+  锁死父级。滑到头之后 canScrollHorizontally 变 false → ViewPager
+  才接管翻页。这就是旧版“内层优先、边界交棒”的行为，完全不需要子视图做任何配合。
+
+  另外旧版还有两道更苛刻的门槛（均在字节码中确认）：
+
+  - 构造函数用的是 getScaledPagingTouchSlop()（约为普通 touchSlop 的 2 倍），不是普通 slop
+  - 拦截还要求 xDiff > slop && xDiff * 0.5f > yDiff——横向位移必须明显占主导（超过纵向 2 倍）才翻页
+
+  ViewPager2 为什么丢了这个能力
+
+  ViewPager2 重写后内部结构是 FrameLayout + RecyclerViewImpl（ViewPager2.java:971），onInterceptTouchEvent
+  就是透传：
+
+  // ViewPager2.java:1000
+  public boolean onInterceptTouchEvent(MotionEvent ev) {
+      return isUserInputEnabled() && super.onInterceptTouchEvent(ev);
+  }
+
+  也就是纯 RecyclerView 拦截逻辑（RecyclerView.java:3697 的 MOVE 分支）：
+
+  - 只判断“我自己能不能横滚”——ViewPager2 有多个 Tab 页时永远为 true
+  - 阈值用普通 scaledTouchSlop（RecyclerView.java:785），比旧版 pagingTouchSlop 更灵敏
+  - 没有任何后代 canScroll 探测——Google 重写时把这段删掉了
+
+  于是职责完全反转：旧版是父级主动探测让位；ViewPager2
+  时代嵌套滑动冲突的协调责任全部落到子视图身上——子视图必须在 ACTION_DOWN 时就
+  requestDisallowInterceptTouchEvent(true)，否则第一个超 slop 的 MOVE 就会被外层抢走。这也是社区对 ViewPager2
+  的经典吐槽（嵌套横向滚动视图必须自己做 disallow 处理）。
+
+  对照
+
+  ┌──────────────────────────┬────────────────────────┬──────────────────────────┐
+  │                          │      旧 ViewPager      │        ViewPager2        │
+  ├──────────────────────────┼────────────────────────┼──────────────────────────┤
+  │ 拦截前探测子视图能否横滑 │ 有（递归 canScroll）   │ 无                       │
+  ├──────────────────────────┼────────────────────────┼──────────────────────────┤
+  │ 滑动阈值                 │ pagingTouchSlop（≈2×） │ 普通 touchSlop           │
+  ├──────────────────────────┼────────────────────────┼──────────────────────────┤
+  │ 横向主导性判定           │ xDiff*0.5 > yDiff      │ 无，x/y 谁先超 slop 谁赢 │
+  ├──────────────────────────┼────────────────────────┼──────────────────────────┤
+  │ 边界交棒                 │ 内层滑到头才翻页       │ 外层先抢到就翻页         │
+  ├──────────────────────────┼────────────────────────┼──────────────────────────┤
+  │ 冲突协调责任             │ 父级                   │ 子视图                   │
+  └──────────────────────────┴────────────────────────┴──────────────────────────┘
