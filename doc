@@ -1,0 +1,66 @@
+AAAAC3NzaC1lZDI1NTE5AAAAINqozl1DURnUDt1b/ZpFCmdWkyAorfsBRW8KaSSt6F9Y
+
+usr/local/share/zsh /usr/local/share/zsh/site-functions /usr/local/var/homebrew/locks
+
+And make sure that your user has write permission.
+  sudo chmod u+w /usr/local/share/aclocal /usr/local/share/doc /usr/local/share/info /usr/local/share/man/man3 /usr/local/share/man/man5 /usr/local/share/man/man7 /usr/local/share/zsh /usr/local/share/zsh/site-functions /usr/local/var/homebrew/locks
+
+  sudo chmod u+w /usr/local/lib/cmake
+
+  sudo chmod u+w /usr/local/lib/cmake/OpenSSL
+
+sudo chown -R vn59cfz /usr/local/Cellar /usr/local/Frameworks /usr/local/bin /usr/local/etc /usr/local/etc/bash_completion.d /usr/local/include /usr/local/lib /usr/local/lib/pkgconfig /usr/local/opt /usr/local/sbin /usr/local/share /usr/local/share/man /usr/local/share/man/man1 /usr/local/var/homebrew/linked
+
+chmod u+w /usr/local/Cellar /usr/local/Frameworks /usr/local/bin /usr/local/etc /usr/local/etc/bash_completion.d /usr/local/include /usr/local/lib /usr/local/lib/pkgconfig /usr/local/opt /usr/local/sbin /usr/local/share /usr/local/share/man /usr/local/share/man/man1 /usr/local/var/homebrew/linked  
+
+
+/Users/vn59cfz/Android/Projects/walmart-old/hyper-app-android
+
+
+打开终端。
+安装nvm。在终端中输入以下命令：
+text
+brew install nvm
+安装NVM后，你可能需要运行以下命令来激活nvm：
+text
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+或者，你可以将以上命令添加到你的.bash_profile或.zshrc文件中，以便每次打开终端时自动加载nvm。
+
+https://edgedl.me.gvt1.com/android/studio/install/2026.1.2.10/android-studio-quail2-mac.dmg
+https://edgedl.me.gvt1.com/android/studio/install/2026.1.3.7/android-studio-quail3-mac.dmg
+https://edgedl.me.gvt1.com/android/studio/install/2026.1.4.3/android-studio-quail4-canary3-mac.dmg
+https://edgedl.me.gvt1.com/android/studio/install/2026.1.4.7/android-studio-quail4-mac.dmg
+https://dl.google.com/android/studio/install/2026.1.4.7/android-studio-quail4-mac.dmg
+
+
+/Users/vn59cfz/Android/Projects/walmart/hyper-app-android
+
+
+8.26后修改同步
+
+
+推荐快捷键说明
+功能  快捷键
+打开配置文件  Cmd + ,
+重载配置  Cmd + Shift + ,
+新建标签页 Cmd + T
+新建窗口  Cmd + N
+关闭当前面板  Cmd + W
+左右分屏  Cmd + D
+上下分屏  Cmd + Shift + D
+放大当前分屏  Cmd + Shift + Enter
+切换全屏  Cmd + Enter
+清屏  Cmd + K
+放大字体  Cmd + =
+缩小字体  Cmd + -
+重置字体大小  Cmd + 0
+跳到上一个命令提示符  Cmd + Up
+跳到下一个命令提示符  Cmd + Down
+
+
+请帮我在这台 Mac 上安装 Walmart 内部版飞书 CLI。安装包已经在默认“下载”目录：先运行 uname -m 判断架构，arm64 使用 walmart-lark-cli-macos-arm64，x86_64 使用 walmart-lark-cli-macos-intel-amd64。不要使用 sudo；把匹配文件安装到 ~/.local/bin/walmart-lark-cli，增加执行权限，创建 ~/.local/bin/lark-cli 软链接，并确保 ~/.local/bin 已加入 ~/.zshrc 的 PATH。然后运行 lark-cli --help 验证。此内部版 CLI 已编译为默认 User 身份，日常飞书命令无需额外添加 --as user；只有我明确要求应用身份时才添加 --as bot。不要在这一步安装 Skills，官方飞书 Skills 将在页面最后一步单独安装。不要运行 npx @larksuite/cli@latest install，不要用公网 CLI 覆盖 Walmart 内部版。请保留无关文件和配置；如需本机或网络授权，先向我申请。验证完成后告诉我 CLI 已就绪。
+
+
+
