@@ -62,5 +62,10 @@ https://dl.google.com/android/studio/install/2026.1.4.7/android-studio-quail4-ma
 
 请帮我在这台 Mac 上安装 Walmart 内部版飞书 CLI。安装包已经在默认“下载”目录：先运行 uname -m 判断架构，arm64 使用 walmart-lark-cli-macos-arm64，x86_64 使用 walmart-lark-cli-macos-intel-amd64。不要使用 sudo；把匹配文件安装到 ~/.local/bin/walmart-lark-cli，增加执行权限，创建 ~/.local/bin/lark-cli 软链接，并确保 ~/.local/bin 已加入 ~/.zshrc 的 PATH。然后运行 lark-cli --help 验证。此内部版 CLI 已编译为默认 User 身份，日常飞书命令无需额外添加 --as user；只有我明确要求应用身份时才添加 --as bot。不要在这一步安装 Skills，官方飞书 Skills 将在页面最后一步单独安装。不要运行 npx @larksuite/cli@latest install，不要用公网 CLI 覆盖 Walmart 内部版。请保留无关文件和配置；如需本机或网络授权，先向我申请。验证完成后告诉我 CLI 已就绪。
 
+https://starship.rs/zh-CN/presets/pastel-powerline
+https://github.com/tencentmusic/jugg/blob/main/README.zh-CN.md
+https://tencentmusic.github.io/jugg/zh/onboarding/
+https://cloud.tencent.com/developer/article/2658109
+https://zhuanlan.zhihu.com/p/2048543748490057592
 
 
